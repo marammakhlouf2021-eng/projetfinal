@@ -1,0 +1,210 @@
+<div *ngIf="confirmSupprimerSeance" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-icon-box">
+      <svg viewBox="0 0 24 24">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"></path>
+        <path d="M10 11v6"></path>
+        <path d="M14 11v6"></path>
+        <path d="M9 6V4h6v2"></path>
+      </svg>
+    </div>
+    <h3>Confirmer la suppression</h3>
+    <p>Voulez-vous vraiment supprimer cette séance ?</p>
+   
+    <div class="modal-actions">
+      <button class="btn-confirmer" (click)="confirmerSuppression()">Supprimer</button>
+      <button class="btn-annuler-modal" (click)="annulerSuppression()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <app-side-adminis></app-side-adminis>
+
+  <div class="content">
+    <div class="header">
+      <h2>Emploi du Temps</h2>
+      <button class="btn-ajouter" (click)="showForm = !showForm" [disabled]="!classeSelectionnee">
+        + Ajouter séance
+      </button>
+    </div>
+
+    <!-- Filtre classe -->
+    <div class="filtre-card">
+      <label>Classe</label>
+      <select [(ngModel)]="classeSelectionnee" (change)="onClasseChange()">
+        <option value="">Choisir une classe</option>
+        <option *ngFor="let cls of classes" [value]="cls._id">{{ cls.nom }}</option>
+      </select>
+    </div>
+
+    <!-- Formulaire ajout -->
+    <div *ngIf="showForm && classeSelectionnee" class="form-card">
+      <h3>Nouvelle séance</h3>
+      <div *ngIf="erreurAjout" class="erreur-msg">{{ erreurAjout }}</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Jour *</label>
+          <select [(ngModel)]="nouvelEmploi.jour">
+            <option value="">Choisir</option>
+            <option *ngFor="let j of jours" [value]="j">{{ j }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Heure début *</label>
+          <select [(ngModel)]="nouvelEmploi.heureDebut">
+            <option value="">Choisir</option>
+            <option *ngFor="let h of heures" [value]="h">{{ h }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Heure fin *</label>
+          <select [(ngModel)]="nouvelEmploi.heureFin">
+            <option value="">Choisir</option>
+            <option *ngFor="let h of heures" [value]="h">{{ h }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Matière *</label>
+          <select [(ngModel)]="nouvelEmploi.matiere" (change)="onMatiereChange()">
+            <option value="">Choisir</option>
+            <option *ngFor="let mat of matieresFiltrees" [value]="mat._id">{{ mat.nom }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Professeur *</label>
+          <select [(ngModel)]="nouvelEmploi.professeur">
+            <option value="">Choisir</option>
+            <option *ngFor="let prof of professeursFiltres" [value]="prof._id">
+              {{ prof.nom }} {{ prof.prenom }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Salle</label>
+          <input [(ngModel)]="nouvelEmploi.salle" placeholder="ex: Salle 101">
+        </div>
+
+      </div>
+      <div class="form-actions">
+        <button class="btn-enregistrer" (click)="ajouterEmploi()">Enregistrer</button>
+        <button class="btn-annuler" (click)="showForm = false; erreurAjout = ''">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Panneau modification -->
+    <div *ngIf="seanceModifier" class="form-card" style="border-left: 4px solid #7F77DD;">
+      <div class="modif-header">
+        <h3>Modifier la séance</h3>
+        <button class="btn-close" (click)="annulerModif()">✕</button>
+      </div>
+      <div *ngIf="erreurAjout" class="erreur-msg">{{ erreurAjout }}</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Jour *</label>
+          <select [(ngModel)]="modifData.jour">
+            <option *ngFor="let j of jours" [value]="j">{{ j }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Heure début *</label>
+          <select [(ngModel)]="modifData.heureDebut">
+            <option *ngFor="let h of heures" [value]="h">{{ h }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Heure fin *</label>
+          <select [(ngModel)]="modifData.heureFin">
+            <option *ngFor="let h of heures" [value]="h">{{ h }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Matière *</label>
+          <select [(ngModel)]="modifData.matiere" (change)="onMatiereModifChange()">
+            <option *ngFor="let mat of matieresFiltrees" [value]="mat._id">{{ mat.nom }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Professeur *</label>
+          <select [(ngModel)]="modifData.professeur">
+            <option *ngFor="let prof of professeursFiltres" [value]="prof._id">
+              {{ prof.nom }} {{ prof.prenom }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Salle</label>
+          <input [(ngModel)]="modifData.salle" placeholder="ex: Salle 101">
+        </div>
+
+      </div>
+      <div class="form-actions">
+        <button class="btn-enregistrer" (click)="enregistrerModif()">Enregistrer</button>
+        <button class="btn-annuler" (click)="annulerModif()">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Grille emploi du temps -->
+    <div *ngIf="classeSelectionnee" class="grille-container">
+      <table class="grille">
+        <thead>
+          <tr>
+            <th class="heure-col">Heure</th>
+            <th *ngFor="let jour of jours">{{ jour }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let heure of heures">
+            <td class="heure-cell">{{ heure }}</td>
+            <ng-container *ngFor="let jour of jours">
+              <ng-container *ngIf="!estCachee(jour, heure)">
+                <td [attr.rowspan]="getRowspan(jour, heure)"
+                    class="cellule"
+                    [class.occupee]="getCellule(jour, heure)">
+                  <div *ngIf="getCellule(jour, heure) as seance"
+                       class="cours-card"
+                       [ngClass]="'couleur-' + (matieresFiltrees.indexOf(seance.matiere) % 6)">
+                    <span class="cours-matiere">{{ seance.matiere?.nom }}</span>
+                    <span class="cours-salle" *ngIf="seance.salle && seance.salle !== '0'">
+                      {{ seance.salle }}
+                    </span>
+                    <span class="cours-prof">
+                      {{ seance.professeur?.nom }} {{ seance.professeur?.prenom }}
+                    </span>
+                    <span class="cours-heure">{{ seance.heureDebut }} - {{ seance.heureFin }}</span>
+                    <div class="cours-actions">
+                      <button class="btn-edit-seance" (click)="ouvrirModif(seance)">
+                        Modifier
+                      </button>
+                      <button class="btn-supprimer-seance" (click)="supprimerSeance(seance._id)">
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+            </ng-container>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!classeSelectionnee" class="no-data">
+      Sélectionnez une classe pour afficher l'emploi du temps
+    </div>
+
+  </div>
+</div>
